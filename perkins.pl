@@ -1,5 +1,5 @@
 #!/usr/bin/env perl
-# VERSION 2.0.42
+# VERSION 2.0.43
 
 use strict;
 use warnings;
@@ -32,7 +32,7 @@ use Roman;                                      # Convert Roman numerals
 use Lingua::ES::Numeros;                        # Module to convert numerals to Spanish text.
 
 
-my $version = "2.0.42";
+my $version = "2.0.43";
 # Released 2026-11-12
 
 #######################################################################################
@@ -75,6 +75,15 @@ my $version = "2.0.42";
 #################################################################################
 
 # CHANGELOG VIS-A-VIS PERKINS 1.0.6
+#
+# v2.0.43 (2027-01-01)
+# - No change in output; much faster. Over 33,000 tokens of text with -tok
+#     it takes 2.7 seconds (it took 70), and running text about a tenth of
+#     what it took. The transcription of a word, and with -tok that of a
+#     token, is made once in a run and remembered (500,000 at most, so that
+#     the memory has a limit); the built-in phrases are first looked for with
+#     a single pattern; the units, the ordinals and the verbs in -iar and
+#     -uar are only tried on a word that can have them.
 #
 # v2.0.42 (2026-11-12)
 # - The input is normalized to Unicode NFC before anything else, so an
@@ -4938,6 +4947,15 @@ our @BUILTIN_PHRASES = (
      [ qr/ray${PH_SEP}bradbury/i, 'réi brádberi' ],
      [ qr/scrum${PH_SEP}master/i, 'escrám máster' ],
 );
+# Whether any of them is in a line, or is a whole token: one pattern, compiled
+# once, asked before they are tried one by one.
+our $ANY_PHRASE       = do { my $any = join( '|', map { $_->[0] } @BUILTIN_PHRASES ); qr/(?:$any)/ };
+our $ANY_PHRASE_WHOLE = qr/^['’]?$ANY_PHRASE['’]?$/;
+# The words and the tokens already transcribed in this run, and how many of
+# each are remembered at most. See word_transcription().
+our $MOST_REMEMBERED = 500_000;
+our %WORD_KNOWN      = ();
+our %TOKEN_KNOWN     = ();
 our $mfa_phoneset_file   = '';  # --mfa-phoneset: override the built-in inventory
 our $mfa_apply_rules     = 0;    # --mfa-rules: apply the MFA dictionary's own allophony. Default OFF -- see changelog.    # Produces a word-level Grapheme-to-Phoneme (MFA) dictionary: one entry per
                                  #   line, where EACH LINE CONSISTS OF THE ORTHOGRAPHIC WORD
@@ -6387,13 +6405,11 @@ while (<INPUTFILE>) {
           ############################################################################
           my $orthographic_word = $word;
 
-          # Orthographic cleanup: kill-common-words test mode, vowel collapse,
-          # letter spelling, pattern normalization.  See prepare_word_orthographic().
-          $word = prepare_word_orthographic($word);
-
-          # Full phonemic transcription pipeline: grapheme conversion, stress,
-          # syllabification, optional symbol/format transforms.
-          $word = transcribe_word($word);
+          # Orthographic cleanup (kill-common-words test mode, vowel collapse,
+          # letter spelling, pattern normalization) and the full phonemic
+          # transcription pipeline (grapheme conversion, stress,
+          # syllabification, optional symbol/format transforms).
+          $word = word_transcription($word);
 
           # Buffer this word (or join _mente continuation to previous word).
           buffer_word($word, $orthographic_word,
@@ -10605,6 +10621,21 @@ sub prepare_word_orthographic {
 }    # END SUBROUTINE: PREPARE_WORD_ORTHOGRAPHIC
 
 
+# A word's transcription, made once in a run: it depends on the word and on
+# the options, which do not change, and on nothing around it. At most
+# $MOST_REMEMBERED words are remembered; past that, all are forgotten and it
+# begins again, so that the memory has a limit.
+sub word_transcription {
+     my $word = shift;
+     return transcribe_word( prepare_word_orthographic($word) ) if $debug_syllab_sub == 1;
+     my $known = $WORD_KNOWN{$word};
+     if ( !defined $known ) {
+          %WORD_KNOWN = () if keys %WORD_KNOWN >= $MOST_REMEMBERED;
+          $known = $WORD_KNOWN{$word} = transcribe_word( prepare_word_orthographic($word) );
+     }
+     return $known;
+}
+
 ##############################################################################
 #                                                                            #
 # SUBROUTINE: TRANSCRIBE_WORD                                                #
@@ -11334,7 +11365,7 @@ sub normalize_structured_tokens {
                     5=>'to?s?|ta?s?|[oa]s?', 6=>'to?s?|ta?s?|[oa]s?',
                     7=>'mo?s?|ma?s?|[oa]s?', 8=>'vo?s?|va?s?|[oa]s?',
                     9=>'no?s?|na?s?|[oa]s?', 10=>'mo?s?|ma?s?|[oa]s?');
-          for my $n ( 10, 1 .. 9 ) {
+          for my $n ( $current_item =~ /\d/ ? ( 10, 1 .. 9 ) : () ) {
                my $s = $_S{$n};
                $current_item =~ s{(?<![\d.,])\b$n\.?($s)\b}{ordinal_inflect($_O{$n}, $1)}ge;
           }
@@ -11853,7 +11884,7 @@ sub normalize_structured_tokens {
           }
      }
 
-     for my $unit (@units_ordered) {
+     for my $unit ( $current_item =~ /\d/ ? @units_ordered : () ) {
           my $unit_re = quotemeta($unit);
           $current_item =~ s{
                \b(\d+(?:[.,]\d+)?)\s*$unit_re(?=\W|$)
@@ -11954,7 +11985,7 @@ sub normalize_structured_tokens {
                6,'sexto',7,'séptimo',8,'octavo',9,'noveno',
           );
           my %_ORD;
-          for my $n (1..100) {
+          for my $n ( $current_item =~ /\d/ ? ( 1 .. 100 ) : () ) {
                if (exists $_ORD_DECADE{$n}) {
                     $_ORD{$n} = $_ORD_DECADE{$n};
                } else {
@@ -13565,14 +13596,14 @@ sub fix_letter_patterns {
           exten fluct grad habit individ infat insin menstr perpet
           precept punt sit tat usufruct val
      );
-     foreach my $stem (@HIATUS_IAR) {
+     foreach my $stem ( $current_item =~ /i[aáeéoó]/ ? @HIATUS_IAR : () ) {
           $current_item =~ s/^($stem)i(?=[a\x{e1}e\x{e9}o\x{f3}]$VERB_END)/$1IHIATUS_MARK/;
      }
      foreach my $sp (@HIATUS_SPECIAL) {
           my ($rx, $repl) = @$sp;
           $current_item =~ s/$rx(?=[a\x{e1}e\x{e9}o\x{f3}]$VERB_END)/${repl}IHIATUS_MARK/;
      }
-     foreach my $stem (@HIATUS_UAR) {
+     foreach my $stem ( $current_item =~ /u[aáeéoó]/ ? @HIATUS_UAR : () ) {
           $current_item =~ s/^($stem)u(?=[a\x{e1}e\x{e9}o\x{f3}]$VERB_END)/$1UHIATUS_MARK/;
      }
 
@@ -15985,7 +16016,7 @@ sub finish_false_start {
 sub apply_builtin_exceptions {
      my $line = shift;
      return $line unless defined $line && $line ne '';
-     foreach my $ph (@BUILTIN_PHRASES) {
+     foreach my $ph ( $line =~ $ANY_PHRASE ? @BUILTIN_PHRASES : () ) {
           my ( $re, $resp ) = @$ph;
           $line =~ s/(?<![\w'’])['’]?$re(?![\w])/$resp/g;
      }
@@ -16137,9 +16168,20 @@ sub finalize_phon_string {
 
 # One token of a --tokens line, through the same pipeline as an input line:
 # returns its phoneme words (no word contains a space).
+# What it returns for a token is remembered, like a word's transcription.
 sub token_to_phoneme_words {
      my $t = shift;
      return () unless defined $t && $t =~ /\S/;
+     my $known = $TOKEN_KNOWN{$t};
+     if ( !defined $known ) {
+          %TOKEN_KNOWN = () if keys %TOKEN_KNOWN >= $MOST_REMEMBERED;
+          $known = $TOKEN_KNOWN{$t} = [ phoneme_words_of_token($t) ];
+     }
+     return @$known;
+}
+
+sub phoneme_words_of_token {
+     my $t = shift;
      # An ellipsis on its own is the long pause, as in running text, and
      # nothing (an empty field) with -nopel.
      if ( $t =~ /^\s*(?:\.{2,}|…+)\s*$/ ) {
@@ -16168,8 +16210,7 @@ sub token_to_phoneme_words {
           }
           next if $word =~ /^\[(?:MalformedNumber|InvalidDate|InvalidCurrency|InvalidFraction|UnknownToken)\]/;
           my $orth = $word;
-          $word = prepare_word_orthographic($word);
-          $word = transcribe_word($word);
+          $word = word_transcription($word);
           buffer_word( $word, $orth, \@words, \@ortho, $stress_using_tildes );
      }
      return grep { $_ ne '' } map { split / /, $_ } @words;
@@ -16189,6 +16230,7 @@ sub transcribe_token_line {
           SPAN: for ( my $len = 6 ; $len >= 1 ; $len-- ) {
                next if $i + $len > @tokens;
                my $cand = join( ' ', @tokens[ $i .. $i + $len - 1 ] );
+               next unless $cand =~ $ANY_PHRASE_WHOLE;
                foreach my $ph (@BUILTIN_PHRASES) {
                     my ( $re, $resp ) = @$ph;
                     if ( $cand =~ /^['’]?$re['’]?$/ ) {

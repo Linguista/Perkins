@@ -1,6 +1,6 @@
 # Perkins
 
-![version](https://img.shields.io/badge/version-2.0.42-1f6feb?style=flat-square)
+![version](https://img.shields.io/badge/version-2.0.43-1f6feb?style=flat-square)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-2da44e?style=flat-square)
 ![platforms](https://img.shields.io/badge/runs%20on-Linux%20%7C%20Windows%20%7C%20macOS-8250df?style=flat-square)
 ![processors](https://img.shields.io/badge/processors-x86--64%20%7C%20ARM64-0969da?style=flat-square)
@@ -11,7 +11,7 @@ Perkins turns Spanish orthographic text into phonemic or semi-narrow transcripti
 
 Author: Scott Sadowsky (http://sadowsky.cl). License: GNU Affero General Public License, version 3 (`LICENSE.md`).
 
-Every example on this page was produced by Perkins 2.0.42 itself.
+Every example on this page was produced by Perkins 2.0.43 itself.
 
 This is essentially an entirely new program with regard to Perkins 1.0.x. Binaries for Linux, Windows and macOS on Intel and ARM processors, and .deb, .rpm and Arch Linux packages are all built and tested by GitHub. The source code is the original Perl script.
 
@@ -35,15 +35,15 @@ This is essentially an entirely new program with regard to Perkins 1.0.x. Binari
 
 ## Download and installation
 
-Ready-built binaries and Linux packages are attached to each release on the [Releases page](https://github.com/Linguista/Perkins/releases). None of them needs Perl. For version 2.0.42:
+Ready-built binaries and Linux packages are attached to each release on the [Releases page](https://github.com/Linguista/Perkins/releases). None of them needs Perl. For version 2.0.43:
 
 | File | For | Install with |
 |---|---|---|
-| `perkins_2.0.42-1_amd64.deb` | Debian, Ubuntu and their derivatives | `sudo apt install ./perkins_2.0.42-1_amd64.deb` |
-| `perkins-2.0.42-1.x86_64.rpm` | Fedora | `sudo dnf install ./perkins-2.0.42-1.x86_64.rpm` |
-| `perkins-2.0.42-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U perkins-2.0.42-1-x86_64.pkg.tar.zst` |
-| `perkins_2.0.42-1_arm64.deb` | Debian, Ubuntu and Raspberry Pi OS on ARM processors (64-bit) | `sudo apt install ./perkins_2.0.42-1_arm64.deb` |
-| `perkins-2.0.42-1.aarch64.rpm` | Fedora on ARM processors | `sudo dnf install ./perkins-2.0.42-1.aarch64.rpm` |
+| `perkins_2.0.43-1_amd64.deb` | Debian, Ubuntu and their derivatives | `sudo apt install ./perkins_2.0.43-1_amd64.deb` |
+| `perkins-2.0.43-1.x86_64.rpm` | Fedora | `sudo dnf install ./perkins-2.0.43-1.x86_64.rpm` |
+| `perkins-2.0.43-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U perkins-2.0.43-1-x86_64.pkg.tar.zst` |
+| `perkins_2.0.43-1_arm64.deb` | Debian, Ubuntu and Raspberry Pi OS on ARM processors (64-bit) | `sudo apt install ./perkins_2.0.43-1_arm64.deb` |
+| `perkins-2.0.43-1.aarch64.rpm` | Fedora on ARM processors | `sudo dnf install ./perkins-2.0.43-1.aarch64.rpm` |
 | `perkins-linux-x86_64` | any other Linux on Intel or AMD processors | see below |
 | `perkins-linux-arm64` | any other Linux on ARM processors (64-bit) | see below |
 | `perkins-windows-x86_64.exe` | Windows (also Windows on ARM, which runs it through its emulation) | rename it `perkins.exe` and put it in a folder on the PATH |
@@ -499,7 +499,7 @@ When a release is published here, GitHub builds the five binaries and tests each
 ## Known problems
 
 > [!WARNING]
-> These are known and not yet fixed in 2.0.42:
+> These are known and not yet fixed in 2.0.43:
 >
 > - A single letter with a period is read as the letter's name, before anything else: p. m. and a. m. are pe eme and a eme, and i. e. is i e. EE. UU. is e ‖ u u.
 > - The period of an abbreviation is never a sentence end, even when it ends one: Vino el Sr. Luego se fue has no pause after se.ˈɲoɾ.

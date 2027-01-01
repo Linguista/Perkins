@@ -1,6 +1,6 @@
 # perkins_README.md
 
-Documents Perkins 2.0.42, the Spanish phonological transcriber (Scott Sadowsky, GNU AGPL v3).
+Documents Perkins 2.0.43, the Spanish phonological transcriber (Scott Sadowsky, GNU AGPL v3).
 
 The source, the binaries for Linux, Windows and macOS and the Linux packages are at https://github.com/Linguista/Perkins, whose main page also shows every option with examples.
 
@@ -115,11 +115,11 @@ Ready-built binaries and packages are attached to each release on the Releases p
 
 | File | For | Install with |
 |---|---|---|
-| `perkins_2.0.42-1_amd64.deb` | Debian, Ubuntu and their derivatives | `sudo apt install ./perkins_2.0.42-1_amd64.deb` |
-| `perkins-2.0.42-1.x86_64.rpm` | Fedora | `sudo dnf install ./perkins-2.0.42-1.x86_64.rpm` |
-| `perkins-2.0.42-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U perkins-2.0.42-1-x86_64.pkg.tar.zst` |
-| `perkins_2.0.42-1_arm64.deb` | Debian, Ubuntu and Raspberry Pi OS on ARM processors (64-bit) | `sudo apt install ./perkins_2.0.42-1_arm64.deb` |
-| `perkins-2.0.42-1.aarch64.rpm` | Fedora on ARM processors | `sudo dnf install ./perkins-2.0.42-1.aarch64.rpm` |
+| `perkins_2.0.43-1_amd64.deb` | Debian, Ubuntu and their derivatives | `sudo apt install ./perkins_2.0.43-1_amd64.deb` |
+| `perkins-2.0.43-1.x86_64.rpm` | Fedora | `sudo dnf install ./perkins-2.0.43-1.x86_64.rpm` |
+| `perkins-2.0.43-1-x86_64.pkg.tar.zst` | Arch Linux | `sudo pacman -U perkins-2.0.43-1-x86_64.pkg.tar.zst` |
+| `perkins_2.0.43-1_arm64.deb` | Debian, Ubuntu and Raspberry Pi OS on ARM processors (64-bit) | `sudo apt install ./perkins_2.0.43-1_arm64.deb` |
+| `perkins-2.0.43-1.aarch64.rpm` | Fedora on ARM processors | `sudo dnf install ./perkins-2.0.43-1.aarch64.rpm` |
 | `perkins-linux-x86_64` | any other Linux on Intel or AMD processors | as described below the table |
 | `perkins-linux-arm64` | any other Linux on ARM processors (64-bit) | as described below the table |
 | `perkins-windows-x86_64.exe` | Windows (also Windows on ARM, which runs it through its emulation) | rename it `perkins.exe` and put it in a folder on the PATH |
@@ -135,7 +135,7 @@ pp -M Roman -M Lingua::ES::Numeros -o perkins perkins.pl
 ./perkins -h 2>&1 | grep -m1 'Perkins v'
 ```
 
-It must print `Perkins v2.0.42`.
+It must print `Perkins v2.0.43`.
 
 ## Checking a build
 
@@ -166,6 +166,7 @@ It prints ok or FAIL for each test, with the differences, and ALL TESTS PASSED a
 
 ## Version history
 
+- **2.0.43** (2027-01-01): no change in output; much faster (33,000 tokens with `--tokens` in 2.7 seconds instead of 70; running text in about a tenth of the time). The transcription of each word and token is made once in a run and remembered, up to 500,000 of each.
 - **2.0.42** (2026-11-12): the input is normalized to Unicode NFC before anything else, so an accent written as a separate combining character is read as part of its vowel (decomposed triángulo ˈt̪ɾjan.ɡu.lo, canción kan.ˈsjon, piña ˈpi.ɲa; they were t̪ɾján.ˈɡu.lo, kan.ˈsjón, piña); on by default, `-nonfc` or `normalize_nfc_input = 0` turns it off, and `-mfa` never does it. A replacement character (U+FFFD) inside a word no longer makes the ng after it word-initial for the Mapudungun rule of 2.0.41 (�ngeles kept its n). 68 tests.
 - **2.0.41** (2026-11-12): ts is the affricate t͡s, one phoneme (tsunami t͡su.ˈna.mi; it was t̪.su.ˈna.mi), with its categories in every mode (ʦ in the single-character modes, ts with `-csc`); ü is u everywhere but in güe and güi (küni ˈku.ni, kütral ku.ˈt̪ɾal; they were k.wni, k.wt̪ɾal); a Mapudungun ng at the start of a word, before a vowel, is g, gu before e and i (ngenechén ɡe.ne.ˈt͡ʃen, nguillatún ɡi.ʝa.ˈt̪un), and ng inside a word is never touched; new built-in readings (Bryan ˈbɾa.ʝan, Ryan ˈra.ʝan, Schlyer ˈt͡ʃlaj.eɾ, Django ˈʝan.ɡo, nocauts no.ˈkawts, APK a.pe.ˈka, CPU se.pe.ˈu, glüh, nürr, pürrüm and eight Mapudungun words); grr is ɡr̩ː (long), brr br̩ː, brbrbr br̩.br̩.br̩, and brr and brbrbr keep their reading before an ellipsis; the ch of a built-in reading (fch, tsh, pch) is written as every other ch (t͡ʃ, tʃ with `-csc`; it was always ʧ); a grave ù is fixed to ú. 65 tests.
 - **2.0.40** (2026-11-11): a false start (a token without a vowel right before an ellipsis) is read as its sounds: s ... is s, pr ... pɾ, ch ... t͡ʃ (it was read as letter names: s ˈe.se, pr pe.ˈe.re, cl se ˈe.le); mmm, hmm, mmhm and sh are recognized by their shape in any spelling and case (mmmmm was mmm, hmmm mm, mhm mm, mjm mxm, shh t͡ʃ, SH the letters); ʃ (sh, ch) has its categories, F, T and A (it was written Ʃ); with an accent for stress, the stressed syllabic m of mmhm takes the accent (m̩ hḿ̩; it kept ˈ).

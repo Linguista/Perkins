@@ -4,7 +4,7 @@ Documents `run-test.sh` 1.10.0 and the files beside it.
 
 ## Purpose
 
-Checks that a Perkins build prints exactly what Perkins 2.0.35 printed on 261110, with the changes of 2.0.38, 2.0.39, 2.0.40, 2.0.41 and 2.0.42 (see below), for:
+Checks that a Perkins build prints exactly what Perkins 2.0.35 printed on 261110, with the changes of 2.0.38, 2.0.39, 2.0.40, 2.0.41 and 2.0.42 (see below; 2.0.43 changed no output), for:
 
 - the test sentence approved on 261030 (`sentence.txt`), phonemic and narrow; its comma is now the short pause |, which is the only difference from the approved line;
 - a TAB-separated token file (`tokens.tok`) in token mode, once for each of the seven COSCACH CoNLL columns: phonemic and narrow, each with syllable dots and the stress mark and each with no syllabification and an accented vowel; manner, place and voicing.
